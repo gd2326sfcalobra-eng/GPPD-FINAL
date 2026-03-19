@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPPD · Módulo 7266 · Gestão de Reclamações · Piscinas São Mamede</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0b1120;
+            color: #1e293b;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header fixo com gradiente sólido */
+        .app-header {
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 3px solid #0ea5e9;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        .app-header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7dd3fc, #0284c7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .app-header .disciplina {
+            font-size: 1.3rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .app-header .modulo {
+            background: #2d3a4f;
+            color: #7dd3fc;
+            padding: 0.3rem 1.5rem;
+            border-radius: 40px;
+            display: inline-block;
+            margin: 0.8rem 0 1.2rem;
+            font-weight: 600;
+            border: 1px solid #7dd3fc40;
+        }
+
+        /* Autores */
+        .autores-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .autor {
+            background: #1e2a3a;
+            padding: 0.7rem 2rem;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-left: 4px solid #0ea5e9;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Selector de entidade */
+        .selector-panel {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            margin-bottom: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .selector-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .entidade-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .entidade-btn {
+            flex: 1 1 180px;
+            padding: 1.2rem 1rem;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .entidade-btn.active {
+            background: #0f172a;
+            color: white;
+            border-color: #0ea5e9;
+            box-shadow: 0 10px 20px -8px #0ea5e9;
+            transform: scale(1.02);
+        }
+
+        .entidade-btn:hover:not(.active) {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        /* Card principal do plano */
+        .plano-card {
+            background: white;
+            border-radius: 32px;
+            padding: 2.5rem;
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.3);
+            border: 1px solid #e9eef3;
+        }
+
+        /* Cabeçalho do plano */
+        .plano-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 3px solid #f1f5f9;
+        }
+
+        .plano-titulo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .plano-titulo span {
+            font-size: 2.2rem;
+        }
+
+        .badge-autores {
+            background: #f1f5f9;
+            padding: 0.6rem 1.5rem;
+            border-radius: 60px;
+            font-weight: 500;
+            color: #334155;
+            border: 1px dashed #0ea5e9;
+        }
+
+        /* Secções */
+        .secao {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            border-left: 8px solid #0ea5e9;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .secao h3 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .secao h3 span {
+            font-size: 2rem;
+        }
+
+        /* Grid para tipos de reclamação */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .item-lista {
+            background: white;
+            padding: 1.4rem 1.5rem;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            transition: all 0.15s;
+        }
+
+        .item-lista:hover {
+            border-color: #0ea5e9;
+            box-shadow: 0 10px 20px -10px #0ea5e940;
+            transform: translateY(-2px);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-right: 10px;
+        }
+
+        .badge-urgente { background: #fee2e2; color: #b91c1c; border-left: 3px solid #dc2626; }
+        .badge-media { background: #ffedd5; color: #9a3412; border-left: 3px solid #f97316; }
+        .badge-normal { background: #dcfce7; color: #166534; border-left: 3px solid #22c55e; }
+
+        /* Tabela procedimentos (sem blur, linhas sólidas) */
+        .tabela-container {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .tabela-procedimentos {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .tabela-procedimentos th {
+            background: #1e293b;
+            color: white;
+            font-weight: 600;
+            padding: 1.2rem 1rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .tabela-procedimentos td {
+            padding: 1.2rem 1rem;
+            border-bottom: 1px solid #e9eef3;
+            background: white;
+        }
+
+        .tabela-procedimentos tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tabela-procedimentos tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* Formas de comunicação */
+        .comunicacao-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+        }
+
+        .comunicacao-item {
+            flex: 1 1 200px;
+            background: white;
+            padding: 1.8rem 1.2rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+            transition: all 0.15s;
+        }
+
+        .comunicacao-item:hover {
+            border-color: #0ea5e9;
+            box-shadow: 0 12px 24px -12px #0ea5e9;
+        }
+
+        .comunicacao-item .icone {
+            font-size: 2.6rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .comunicacao-item h4 {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+
+        .comunicacao-item p {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 0.5rem;
+        }
+
+        .comunicacao-item small {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #0369a1;
+            background: #e0f2fe;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        /* Tabela registo */
+        .registro-tabela {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            background: white;
+        }
+
+        .registro-tabela table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .registro-tabela th {
+            background: #334155;
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+        }
+
+        .registro-tabela td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .estado-badge {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .estado-resolvido { background: #dcfce7; color: #166534; }
+        .estado-analise { background: #fef9c3; color: #854d0e; }
+        .estado-pendente { background: #fee2e2; color: #991b1b; }
+
+        /* Medidas de melhoria */
+        .medidas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .medida-card {
+            background: white;
+            padding: 1.8rem 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            transition: all 0.15s;
+        }
+
+        .medida-card:hover {
+            border-color: #0ea5e9;
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -12px #0ea5e9;
+        }
+
+        .medida-card .icone-medida {
+            font-size: 2.4rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .medida-card h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: #0f172a;
+        }
+
+        .medida-card p {
+            color: #475569;
+            margin: 0.3rem 0;
+        }
+
+        .prazo {
+            display: inline-block;
+            margin-top: 1rem;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* Botões de ação */
+        .botoes-acao {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-exportar {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 1.3rem 2rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 60px;
+            flex: 2;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #0ea5e9;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-exportar:hover {
+            background: #1e293b;
+            transform: scale(1.01);
+            box-shadow: 0 20px 30px -10px #0ea5e9;
+        }
+
+        .btn-topo {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 1.3rem 2rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 60px;
+            flex: 1;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #7dd3fc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-topo:hover {
+            background: #0369a1;
+            transform: scale(1.01);
+            box-shadow: 0 20px 30px -10px #0284c7;
+        }
+
+        /* Footer */
+        .app-footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 2rem;
+            text-align: center;
+            border-top: 3px solid #0ea5e9;
+            margin-top: 3rem;
+        }
+
+        .footer-info {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+
+        .footer-item {
+            background: #1e293b;
+            padding: 0.5rem 1.8rem;
+            border-radius: 60px;
+            color: #e2e8f0;
+            font-weight: 500;
+            border: 1px solid #334155;
+        }
+
+        /* Sem blur, sem partículas, sem distorções */
+        img, svg, canvas {
+            max-width: 100%;
+            display: block;
+        }
+
+        /* responsividade */
+        @media (max-width: 700px) {
+            .app-header h1 { font-size: 2rem; }
+            .plano-titulo { font-size: 1.5rem; }
+            .secao { padding: 1.5rem; }
+            .botoes-acao { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <h1>🏊 GESTÃO DE RECLAMAÇÕES</h1>
+    <div class="disciplina">GPPD · Módulo 7266</div>
+    <div class="modulo">Gestão e Tratamento de Reclamações</div>
+    <div class="autores-container">
+        <div class="autor">👤 Simão Calôbra</div>
+        <div class="autor">👤 Felipe Lauer</div>
+    </div>
+    <p style="color:#b0c4de; margin-top:0.8rem;">Piscinas de São Mamede de Infesta</p>
+</header>
+
+<main class="container">
+    <!-- Selecionador de entidade (nítido) -->
+    <div class="selector-panel">
+        <div class="selector-title">
+            <span>🏷️</span> Selecione o tipo de instalação
+        </div>
+        <div class="entidade-buttons">
+            <button class="entidade-btn active" onclick="mudarEntidade('piscinas')">🏊 Piscinas Municipais</button>
+            <button class="entidade-btn" onclick="mudarEntidade('natacao')">🏅 Escola de Natação</button>
+            <button class="entidade-btn" onclick="mudarEntidade('instalacoes')">🏢 Instalações de Apoio</button>
+        </div>
+    </div>
+
+    <!-- Container onde o plano é renderizado -->
+    <div id="planoContainer"></div>
+</main>
+
+<footer class="app-footer">
+    <div class="footer-info">
+        <span class="footer-item">📘 GPPD · Mód. 7266</span>
+        <span class="footer-item">✍️ Simão Calôbra & Felipe Lauer</span>
+        <span class="footer-item">📅 2024 · Piscinas São Mamede</span>
+    </div>
+    <p style="font-size:0.95rem;">Piscinas de São Mamede de Infesta — Gestão e Tratamento de Reclamações</p>
+</footer>
+
+<script>
+    // ==================== DADOS DOS PLANOS ====================
+    const planos = {
+        piscinas: {
+            titulo: "🏊 Piscinas Municipais de São Mamede",
+            imagem: "🏊",
+            tiposReclamacoes: [
+                { tipo: "Qualidade da Água", descricao: "Água turva, temperatura inadequada, cheiro a cloro excessivo", prioridade: "urgente", icon: "💧" },
+                { tipo: "Limpeza e Higiene", descricao: "Balneários sujos, falta de papel, chão escorregadio", prioridade: "urgente", icon: "🧹" },
+                { tipo: "Equipamentos", descricao: "Secadores avariados, cacifos partidos, ausência de bancos", prioridade: "media", icon: "🔧" },
+                { tipo: "Horários", descricao: "Pouca oferta horária, encerramentos inesperados", prioridade: "normal", icon: "⏰" },
+                { tipo: "Nadadores Salvadores", descricao: "Falta de vigilância, pouca atenção", prioridade: "urgente", icon: "🛟" },
+                { tipo: "Aulas", descricao: "Turmas lotadas, falta de professores", prioridade: "media", icon: "👨‍🏫" }
+            ],
+            procedimentos: [
+                { etapa: "1", descricao: "Registo da reclamação na receção", responsavel: "Rececionista", prazo: "Imediato" },
+                { etapa: "2", descricao: "Classificação do tipo de reclamação", responsavel: "Coordenador", prazo: "2h" },
+                { etapa: "3", descricao: "Verificação técnica (qualidade água/equipamentos)", responsavel: "Equipa Técnica", prazo: "12h" },
+                { etapa: "4", descricao: "Contacto com o utente", responsavel: "Gestor", prazo: "24h" },
+                { etapa: "5", descricao: "Proposta de resolução", responsavel: "Direção", prazo: "3 dias" },
+                { etapa: "6", descricao: "Follow-up de satisfação", responsavel: "Qualidade", prazo: "7 dias" }
+            ],
+            formasComunicacao: [
+                { tipo: "Recepção", detalhe: "Balcão principal", horario: "2ª a dom 8h-22h", icon: "🏢" },
+                { tipo: "Telefone", detalhe: "22 906 78 90", horario: "2ª a sáb 9h-20h", icon: "📞" },
+                { tipo: "Email", detalhe: "reclamacoes@piscinas-smi.pt", horario: "resposta 24h", icon: "📧" },
+                { tipo: "Livro Reclamações", detalhe: "Online e físico", horario: "sempre disponível", icon: "📖" },
+                { tipo: "WhatsApp", detalhe: "919 222 333", horario: "2ª a dom 9h-19h", icon: "💬" },
+                { tipo: "Redes Sociais", detalhe: "FB/IG @piscinassmi", horario: "monitorização diária", icon: "🌐" }
+            ],
+            registo: [
+                { id: "PSM001", data: "2024-02-10", tipo: "Qualidade Água", descricao: "Água fria durante toda a semana", estado: "Resolvido" },
+                { id: "PSM002", data: "2024-02-15", tipo: "Limpeza", descricao: "Balneário masculino sem limpeza", estado: "Em análise" },
+                { id: "PSM003", data: "2024-02-18", tipo: "Horários", descricao: "Encerramento sem aviso prévio", estado: "Pendente" }
+            ],
+            medidasMelhoria: [
+                { medida: "Monitorização contínua pH e temperatura", prazo: "Imediato", responsavel: "Técnicos", impacto: "Alto", icon: "📊" },
+                { medida: "Reforço limpeza horários pico", prazo: "1 semana", responsavel: "Operações", impacto: "Médio", icon: "🧹" },
+                { medida: "App para info em tempo real", prazo: "3 meses", responsavel: "TI", impacto: "Alto", icon: "📱" },
+                { medida: "Formação nadadores salvadores", prazo: "1 mês", responsavel: "RH", impacto: "Médio", icon: "🛟" }
+            ]
+        },
+        natacao: {
+            titulo: "🏅 Escola de Natação São Mamede",
+            imagem: "🏅",
+            tiposReclamacoes: [
+                { tipo: "Instrutores", descricao: "Faltas, atrasos, pouca didática", prioridade: "urgente", icon: "👨‍🏫" },
+                { tipo: "Turmas", descricao: "Número excessivo de alunos por turma", prioridade: "media", icon: "👥" },
+                { tipo: "Metodologia", descricao: "Progressão lenta, falta de feedback", prioridade: "normal", icon: "📚" },
+                { tipo: "Horários", descricao: "Pouca oferta para adultos", prioridade: "normal", icon: "⏰" },
+                { tipo: "Preços", descricao: "Mensalidades altas", prioridade: "media", icon: "💰" },
+                { tipo: "Instalações", descricao: "Acesso aos pais durante aulas", prioridade: "normal", icon: "🏊" }
+            ],
+            procedimentos: [
+                { etapa: "1", descricao: "Registo da reclamação", responsavel: "Secretaria", prazo: "Imediato" },
+                { etapa: "2", descricao: "Análise pedagógica", responsavel: "Coordenação", prazo: "24h" },
+                { etapa: "3", descricao: "Observação de aula", responsavel: "Coordenador", prazo: "48h" },
+                { etapa: "4", descricao: "Reunião com encarregados", responsavel: "Direção", prazo: "3 dias" },
+                { etapa: "5", descricao: "Ajustes na turma/professor", responsavel: "Coordenação", prazo: "1 semana" },
+                { etapa: "6", descricao: "Avaliação da melhoria", responsavel: "Qualidade", prazo: "15 dias" }
+            ],
+            formasComunicacao: [
+                { tipo: "Secretaria", detalhe: "Escola Natação", horario: "2ª a 6ª 9h-19h", icon: "🏢" },
+                { tipo: "Email", detalhe: "escola@natacao-smi.pt", horario: "resposta 12h", icon: "📧" },
+                { tipo: "Telefone", detalhe: "22 907 45 67", horario: "2ª a 6ª 9h-18h", icon: "📞" },
+                { tipo: "Caderneta Aluno", detalhe: "Comunicação diária", horario: "sempre", icon: "📒" },
+                { tipo: "Reuniões", detalhe: "Com pais/encarregados", horario: "mensal", icon: "🤝" }
+            ],
+            registo: [
+                { id: "ENS001", data: "2024-02-05", tipo: "Instrutores", descricao: "Professor faltou 3x sem aviso", estado: "Resolvido" },
+                { id: "ENS002", data: "2024-02-12", tipo: "Turmas", descricao: "15 alunos para 1 instrutor", estado: "Em análise" },
+                { id: "ENS003", data: "2024-02-19", tipo: "Horários", descricao: "Sem vagas para adultos manhã", estado: "Pendente" }
+            ],
+            medidasMelhoria: [
+                { medida: "Contratação mais instrutores", prazo: "2 meses", responsavel: "RH", impacto: "Alto", icon: "👥" },
+                { medida: "Formação pedagógica", prazo: "1 mês", responsavel: "Coordenação", impacto: "Médio", icon: "📚" },
+                { medida: "Avaliação periódica professores", prazo: "Imediato", responsavel: "Direção", impacto: "Médio", icon: "📋" },
+                { medida: "Novos horários adultos", prazo: "Próxima época", responsavel: "Coordenação", impacto: "Alto", icon: "⏰" }
+            ]
+        },
+        instalacoes: {
+            titulo: "🏢 Instalações de Apoio São Mamede",
+            imagem: "🏢",
+            tiposReclamacoes: [
+                { tipo: "Balneários", descricao: "Falta de água quente, cabines danificadas", prioridade: "urgente", icon: "🚿" },
+                { tipo: "Acessibilidade", descricao: "Falta de rampas, elevadores avariados", prioridade: "urgente", icon: "♿" },
+                { tipo: "Estacionamento", descricao: "Poucos lugares, má sinalização", prioridade: "media", icon: "🅿️" },
+                { tipo: "Zonas Comuns", descricao: "Iluminação insuficiente, limpeza", prioridade: "normal", icon: "💡" },
+                { tipo: "Bar/Cafetaria", descricao: "Preços, atendimento, qualidade", prioridade: "normal", icon: "☕" },
+                { tipo: "Segurança", descricao: "Falta de vigilância, objetos roubados", prioridade: "urgente", icon: "🛡️" }
+            ],
+            procedimentos: [
+                { etapa: "1", descricao: "Reclamação no local", responsavel: "Staff", prazo: "Imediato" },
+                { etapa: "2", descricao: "Registo sistema", responsavel: "Administrativo", prazo: "1h" },
+                { etapa: "3", descricao: "Análise setor envolvido", responsavel: "Responsável área", prazo: "12h" },
+                { etapa: "4", descricao: "Contacto utente", responsavel: "Gestor", prazo: "24h" },
+                { etapa: "5", descricao: "Resolução", responsavel: "Equipa técnica", prazo: "48h" },
+                { etapa: "6", descricao: "Verificação", responsavel: "Coordenação", prazo: "5 dias" }
+            ],
+            formasComunicacao: [
+                { tipo: "Posto Informação", detalhe: "Entrada principal", horario: "9h-21h", icon: "ℹ️" },
+                { tipo: "Telefone", detalhe: "22 908 12 34", horario: "9h-20h", icon: "📞" },
+                { tipo: "Email", detalhe: "instalacoes@cm-smi.pt", horario: "resposta 24h", icon: "📧" },
+                { tipo: "Livro Reclamações", detalhe: "Online", horario: "24/7", icon: "📖" },
+                { tipo: "App", detalhe: "São Mamede App", horario: "24/7", icon: "📱" }
+            ],
+            registo: [
+                { id: "INS001", data: "2024-02-08", tipo: "Balneários", descricao: "Água fria há 3 dias", estado: "Resolvido" },
+                { id: "INS002", data: "2024-02-14", tipo: "Acessibilidade", descricao: "Rampa de acesso bloqueada", estado: "Em análise" },
+                { id: "INS003", data: "2024-02-20", tipo: "Estacionamento", descricao: "Carro danificado no parque", estado: "Pendente" }
+            ],
+            medidasMelhoria: [
+                { medida: "Manutenção preventiva balneários", prazo: "1 mês", responsavel: "Técnicos", impacto: "Alto", icon: "🔧" },
+                { medida: "Melhoria acessibilidades", prazo: "3 meses", responsavel: "Obras", impacto: "Alto", icon: "♿" },
+                { medida: "Vigilância estacionamento", prazo: "2 semanas", responsavel: "Segurança", impacto: "Médio", icon: "📹" },
+                { medida: "Auditoria concessão bar", prazo: "2 meses", responsavel: "Direção", impacto: "Médio", icon: "📊" }
+            ]
+        }
+    };
+
+    function mudarEntidade(tipo) {
+        document.querySelectorAll('.entidade-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        renderizarPlano(planos[tipo]);
+    }
+
+    function renderizarPlano(plano) {
+        const container = document.getElementById('planoContainer');
+
+        const getBadgeClass = (pri) => 
+            pri === 'urgente' ? 'badge-urgente' : pri === 'media' ? 'badge-media' : 'badge-normal';
+
+        const tipoRegistoEstado = (estado) => {
+            if (estado === 'Resolvido') return 'estado-resolvido';
+            if (estado === 'Em análise' || estado === 'Em resolução') return 'estado-analise';
+            return 'estado-pendente';
+        };
+
+        container.innerHTML = `
+            <div class="plano-card">
+                <div class="plano-header">
+                    <div class="plano-titulo">
+                        <span>${plano.imagem}</span> ${plano.titulo}
+                    </div>
+                    <div class="badge-autores">
+                        Simão C. · Felipe L. · Piscinas S. Mamede
+                    </div>
+                </div>
+
+                <!-- 1. Tipos de reclamações -->
+                <section class="secao">
+                    <h3><span>📋</span> Tipos de reclamações</h3>
+                    <div class="grid-2">
+                        ${plano.tiposReclamacoes.map(item => `
+                            <div class="item-lista">
+                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                    <span style="font-size:1.8rem;">${item.icon}</span>
+                                    <span class="badge ${getBadgeClass(item.prioridade)}">${item.prioridade}</span>
+                                </div>
+                                <strong>${item.tipo}:</strong> ${item.descricao}
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <!-- 2. Procedimentos -->
+                <section class="secao">
+                    <h3><span>⚙️</span> Procedimentos</h3>
+                    <div class="tabela-container">
+                        <table class="tabela-procedimentos">
+                            <thead><tr><th>Etapa</th><th>Descrição</th><th>Responsável</th><th>Prazo</th></tr></thead>
+                            <tbody>
+                                ${plano.procedimentos.map(p => `
+                                    <tr><td><strong>${p.etapa}</strong></td><td>${p.descricao}</td><td>${p.responsavel}</td><td>${p.prazo}</td></tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 3. Formas de comunicação -->
+                <section class="secao">
+                    <h3><span>📞</span> Formas de comunicação</h3>
+                    <div class="comunicacao-grid">
+                        ${plano.formasComunicacao.map(f => `
+                            <div class="comunicacao-item">
+                                <div class="icone">${f.icon}</div>
+                                <h4>${f.tipo}</h4>
+                                <p>${f.detalhe}</p>
+                                <small>${f.horario}</small>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <!-- 4. Registo de reclamações -->
+                <section class="secao">
+                    <h3><span>📊</span> Registo de reclamações</h3>
+                    <div class="registro-tabela">
+                        <table>
+                            <thead><tr><th>ID</th><th>Data</th><th>Tipo</th><th>Descrição</th><th>Estado</th></tr></thead>
+                            <tbody>
+                                ${plano.registo.map(r => `
+                                    <tr>
+                                        <td><strong>${r.id}</strong></td>
+                                        <td>${r.data}</td>
+                                        <td>${r.tipo}</td>
+                                        <td>${r.descricao}</td>
+                                        <td><span class="estado-badge ${tipoRegistoEstado(r.estado)}">${r.estado}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 5. Medidas de melhoria -->
+                <section class="secao">
+                    <h3><span>📈</span> Medidas de melhoria</h3>
+                    <div class="medidas-grid">
+                        ${plano.medidasMelhoria.map(m => `
+                            <div class="medida-card">
+                                <div class="icone-medida">${m.icon}</div>
+                                <h4>${m.medida}</h4>
+                                <p><strong>Responsável:</strong> ${m.responsavel}</p>
+                                <p><strong>Impacto:</strong> ${m.impacto}</p>
+                                <span class="prazo">⏰ ${m.prazo}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <!-- Botões de ação -->
+                <div class="botoes-acao">
+                    <button class="btn-exportar" onclick="alert('Plano gerado por Simão Calôbra e Felipe Lauer · GPPD 7266 · Piscinas São Mamede de Infesta')">
+                        📥 EXPORTAR PLANO COMPLETO
+                    </button>
+                    <button class="btn-topo" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                        ⬆️ VOLTAR AO INÍCIO
+                    </button>
+                </div>
+                <p style="text-align:center; margin-top:1.5rem; color:#64748b; font-size:0.9rem;">
+                    GPPD · Módulo 7266 — Simão Calôbra & Felipe Lauer · Piscinas de São Mamede de Infesta
+                </p>
+            </div>
+        `;
+    }
+
+    // Inicializa com piscinas
+    window.onload = () => renderizarPlano(planos.piscinas);
+</script>
+</body>
+</html>
